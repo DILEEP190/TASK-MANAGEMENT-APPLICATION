@@ -1,0 +1,503 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.31.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#fdf6ee;
+  --surface:#fff9f3;
+  --card:#fffcf8;
+  --border:#e8d9c8;
+  --border-soft:#f0e4d4;
+  --accent:#c2622a;
+  --accent-light:#f5e6d8;
+  --accent-hover:#a84f20;
+  --text:#2e1f0f;
+  --text-muted:#8a6a52;
+  --text-faint:#c4a98a;
+  --todo-bg:#fff8ec;--todo-dot:#e8a317;--todo-txt:#8a5f00;
+  --inprog-bg:#fff1ec;--inprog-dot:#d46b3a;--inprog-txt:#8a2f00;
+  --done-bg:#eef6ec;--done-dot:#4d9a3f;--done-txt:#1e5c16;
+  --low-bg:#eef6ec;--low-txt:#2d6b22;
+  --med-bg:#fff8e6;--med-txt:#8a5f00;
+  --high-bg:#fdecea;--high-txt:#a02020;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans,'Georgia, system-ui');background:var(--bg);color:var(--text)}
+input,select,textarea,button{font-family:inherit}
+input::placeholder,textarea::placeholder{color:var(--text-faint)}
+
+.app-wrap{position:relative;min-height:600px;background:var(--bg)}
+
+.hdr{background:var(--surface);border-bottom:1.5px solid var(--border);padding:0 1.25rem;display:flex;align-items:center;justify-content:space-between;height:54px;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--accent);letter-spacing:-.2px}
+.logo i{font-size:20px}
+
+.toolbar{padding:.75rem 1.25rem;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border-bottom:1.5px solid var(--border)}
+.search-box{display:flex;align-items:center;gap:6px;flex:1;min-width:180px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:0 10px}
+.search-box i{font-size:15px;color:var(--text-faint)}
+.search-box input{border:none;background:none;outline:none;font-size:13px;color:var(--text);width:100%;padding:7px 0}
+select.filter{font-size:13px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);cursor:pointer;outline:none}
+.btn-new{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:600;padding:7px 15px;border-radius:10px;background:var(--accent);color:#fff;border:none;cursor:pointer;transition:background .15s;letter-spacing:.1px}
+.btn-new:hover{background:var(--accent-hover)}
+
+.progress-bar-wrap{background:var(--surface);border-bottom:1.5px solid var(--border);padding:.6rem 1.25rem;display:flex;align-items:center;gap:12px}
+.progress-track{flex:1;height:7px;background:var(--border-soft);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),#e8a317);border-radius:4px;transition:width .4s ease}
+.progress-pct{font-size:12px;font-weight:700;color:var(--accent);min-width:32px;text-align:right}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1.5px solid var(--border)}
+.stat{background:var(--surface);padding:.7rem 1rem;display:flex;align-items:center;gap:10px;border-right:1.5px solid var(--border);cursor:pointer;transition:background .12s}
+.stat:last-child{border-right:none}
+.stat:hover{background:var(--accent-light)}
+.stat.active{background:var(--accent-light);border-bottom:2.5px solid var(--accent)}
+.stat-num{font-size:20px;font-weight:700;line-height:1;color:var(--text)}
+.stat-lbl{font-size:11px;color:var(--text-muted);margin-top:2px}
+.stat-icon{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.icon-total{background:#f4ebe0;color:var(--text-muted)}
+.icon-todo{background:var(--todo-bg);color:var(--todo-txt)}
+.icon-inprog{background:var(--inprog-bg);color:var(--inprog-txt)}
+.icon-done{background:var(--done-bg);color:var(--done-txt)}
+
+.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;padding:1.1rem 1.25rem;align-items:start}
+
+.col{border-radius:14px;border:1.5px solid var(--border);background:var(--surface);overflow:visible}
+.col-hdr{padding:.8rem 1rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1.5px solid var(--border-soft)}
+.col-hdr-left{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--text);letter-spacing:-.1px}
+.col-dot{width:9px;height:9px;border-radius:50%}
+.col-count{font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+.cnt-todo{background:var(--todo-bg);color:var(--todo-txt)}
+.cnt-inprog{background:var(--inprog-bg);color:var(--inprog-txt)}
+.cnt-done{background:var(--done-bg);color:var(--done-txt)}
+.col-body{padding:.6rem}
+
+.quick-add{display:flex;align-items:center;gap:6px;padding:.35rem .4rem .5rem;border-bottom:1px dashed var(--border-soft);margin-bottom:.4rem}
+.quick-add input{flex:1;border:none;background:none;outline:none;font-size:12px;color:var(--text);padding:4px 0}
+.quick-add-btn{background:none;border:none;cursor:pointer;color:var(--text-faint);padding:2px;border-radius:5px;display:flex;align-items:center}
+.quick-add-btn:hover{color:var(--accent)}
+
+.task-card{background:var(--card);border:1.5px solid var(--border-soft);border-radius:11px;padding:.75rem;margin-bottom:.45rem;cursor:pointer;transition:box-shadow .15s,border-color .15s,transform .15s;position:relative}
+.task-card:hover{border-color:var(--border);box-shadow:0 3px 12px rgba(150,80,20,.09);transform:translateY(-1px)}
+.task-card.completing{animation:pop .35s ease forwards}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.04)}100%{transform:scale(1);border-color:#4d9a3f;background:#f4fbf2}}
+.task-card.overdue{border-left:3px solid #c84040}
+.task-title{font-size:13px;font-weight:600;line-height:1.4;color:var(--text);margin-bottom:4px}
+.task-desc{font-size:12px;color:var(--text-muted);line-height:1.55;margin-bottom:8px}
+.task-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.badge{font-size:10px;font-weight:700;padding:2px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px}
+.badge-low{background:var(--low-bg);color:var(--low-txt)}
+.badge-medium{background:var(--med-bg);color:var(--med-txt)}
+.badge-high{background:var(--high-bg);color:var(--high-txt)}
+.task-actions{display:flex;gap:2px;opacity:0;transition:opacity .15s}
+.task-card:hover .task-actions{opacity:1}
+.icon-btn{background:none;border:none;cursor:pointer;color:var(--text-faint);padding:4px;border-radius:6px;display:flex;align-items:center;font-size:15px}
+.icon-btn:hover{background:var(--accent-light);color:var(--accent)}
+.icon-btn.danger:hover{color:#c84040;background:#fdecea}
+.assignee{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-muted)}
+.avatar{border-radius:50%;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.due{font-size:11px;color:var(--text-faint);display:flex;align-items:center;gap:3px}
+.due.overdue-label{color:#c84040;font-weight:600}
+.empty-col{padding:2rem .5rem;text-align:center;color:var(--text-faint)}
+.empty-col i{font-size:28px;display:block;margin:0 auto 8px}
+.empty-col p{font-size:12px}
+
+.move-menu{position:absolute;right:0;top:100%;background:var(--card);border:1.5px solid var(--border);border-radius:10px;box-shadow:0 4px 20px rgba(150,80,20,.12);z-index:30;min-width:145px;overflow:hidden}
+.move-opt{padding:8px 13px;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--text)}
+.move-opt:hover{background:var(--accent-light)}
+
+.overlay{position:absolute;top:0;left:0;right:0;min-height:100%;background:rgba(46,31,15,.3);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem}
+.modal{background:var(--card);border-radius:14px;border:1.5px solid var(--border);width:100%;max-width:460px;box-shadow:0 10px 40px rgba(120,60,10,.15);animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(12px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-hdr{padding:1rem 1.25rem;border-bottom:1.5px solid var(--border-soft);display:flex;align-items:center;justify-content:space-between;background:var(--accent-light);border-radius:14px 14px 0 0}
+.modal-hdr h2{font-size:15px;font-weight:700;color:var(--accent)}
+.modal-body{padding:1.25rem}
+.field{margin-bottom:.9rem}
+.field label{display:block;font-size:10px;font-weight:700;color:var(--text-muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
+.field input,.field textarea,.field select{width:100%;font-size:13px;padding:8px 11px;border-radius:9px;border:1.5px solid var(--border);background:var(--bg);color:var(--text);outline:none;transition:border-color .15s}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:70px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+.modal-footer{padding:.8rem 1.25rem;border-top:1.5px solid var(--border-soft);display:flex;gap:8px;justify-content:flex-end}
+.btn{font-size:13px;font-weight:600;padding:7px 15px;border-radius:9px;cursor:pointer;border:1.5px solid var(--border)}
+.btn:hover{opacity:.87}
+.btn-secondary{background:var(--bg);color:var(--text-muted);border-color:var(--border)}
+.btn-primary{background:var(--accent);color:#fff;border:none}
+.btn-danger-sm{background:#fdecea;color:#c84040;border:none}
+
+.auth-page{display:flex;align-items:center;justify-content:center;min-height:600px;padding:2rem;background:var(--bg)}
+.auth-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 6px 32px rgba(150,80,20,.1)}
+.auth-top{padding:2rem 1.75rem 1.25rem;border-bottom:1.5px solid var(--border-soft);background:var(--accent-light)}
+.auth-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;margin-bottom:1.25rem;color:var(--accent)}
+.auth-logo i{font-size:22px}
+.auth-body{padding:1.5rem 1.75rem}
+.error-msg{font-size:12px;color:#c84040;background:#fdecea;padding:8px 11px;border-radius:9px;margin-bottom:1rem;display:flex;align-items:center;gap:6px}
+.auth-switch{font-size:13px;color:var(--text-muted);text-align:center;margin-top:1rem}
+.auth-switch span{color:var(--accent);cursor:pointer;font-weight:600}
+
+.confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:999;overflow:hidden}
+.confetti-piece{position:absolute;width:8px;height:8px;top:-10px;border-radius:2px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+.tooltip-wrap{position:relative;display:inline-flex}
+.tooltip-wrap:hover .tooltip{display:block}
+.tooltip{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--text);color:#fff8f0;font-size:11px;padding:4px 9px;border-radius:6px;white-space:nowrap;z-index:100}
+
+@media(max-width:500px){.stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:none}.field-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script>
+const {useState,useRef,useEffect}=React;
+
+const COLS=[
+  {id:"todo",label:"To do",dot:"#e8a317",cntCls:"cnt-todo",iconCls:"icon-todo",icon:"ti-circle"},
+  {id:"in-progress",label:"In progress",dot:"#d46b3a",cntCls:"cnt-inprog",iconCls:"icon-inprog",icon:"ti-loader-2"},
+  {id:"done",label:"Done",dot:"#4d9a3f",cntCls:"cnt-done",iconCls:"icon-done",icon:"ti-circle-check"},
+];
+
+const AV_COLORS=[
+  {bg:"#fdecd9",color:"#8a3d00"},{bg:"#f5e6d8",color:"#6b2d00"},
+  {bg:"#fdf0d5",color:"#7a5000"},{bg:"#f9ebe0",color:"#7a3500"},
+  {bg:"#ffe8d6",color:"#8a3020"}
+];
+
+function initials(n){return(n||"?").split(" ").map(w=>w[0]).join("").toUpperCase().slice(0,2);}
+function avColor(name){let h=0;for(let c of(name||""))h=(h*31+c.charCodeAt(0))%5;return AV_COLORS[h];}
+function isOverdue(due){return due&&new Date(due)<new Date();}
+function fmtDate(d){if(!d)return"";const[,m,day]=d.split("-");return`${day}/${m}`;}
+function confetti(){
+  const wrap=document.createElement("div");wrap.className="confetti-wrap";
+  const cols=["#c2622a","#e8a317","#4d9a3f","#d46b3a","#a84f20"];
+  for(let i=0;i<30;i++){
+    const p=document.createElement("div");p.className="confetti-piece";
+    p.style.cssText=`left:${Math.random()*100}%;background:${cols[i%cols.length]};animation-duration:${.8+Math.random()*.8}s;animation-delay:${Math.random()*.3}s;transform:rotate(${Math.random()*360}deg)`;
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(()=>wrap.remove(),1500);
+}
+
+function AuthView({onLogin}){
+  const [mode,setMode]=useState("login");
+  const [form,setForm]=useState({email:"",password:"",name:""});
+  const [err,setErr]=useState("");
+  const [users,setUsers]=useState([]);
+
+  const handle=()=>{
+    if(mode==="login"){
+      const u=users.find(u=>u.email===form.email&&u.password===form.password);
+      if(u){onLogin(u);setErr("");}
+      else setErr("No account found. Please sign up first.");
+    } else {
+      if(!form.name.trim()||!form.email.trim()||!form.password.trim()){setErr("All fields are required.");return;}
+      if(form.password.length<6){setErr("Password must be at least 6 characters.");return;}
+      if(users.find(u=>u.email===form.email)){setErr("An account with this email already exists.");return;}
+      const nu={name:form.name.trim(),email:form.email.trim(),password:form.password};
+      setUsers(p=>[...p,nu]);onLogin(nu);
+    }
+  };
+
+  const f=(lbl,type,key,ph)=>React.createElement("div",{className:"field"},
+    React.createElement("label",null,lbl),
+    React.createElement("input",{type,value:form[key],onChange:e=>setForm({...form,[key]:e.target.value}),placeholder:ph,onKeyDown:e=>e.key==="Enter"&&handle()})
+  );
+
+  return React.createElement("div",{className:"auth-page"},
+    React.createElement("div",{className:"auth-card"},
+      React.createElement("div",{className:"auth-top"},
+        React.createElement("div",{className:"auth-logo"},React.createElement("i",{className:"ti ti-layout-kanban","aria-hidden":"true"}),"TaskFlow"),
+        React.createElement("div",{style:{fontSize:22,fontWeight:800,color:"#2e1f0f",lineHeight:1.3}},mode==="login"?"Welcome back":"Get started"),
+        React.createElement("div",{style:{fontSize:13,color:"#8a6a52",marginTop:4}},mode==="login"?"Sign in to your workspace":"Create your free workspace")
+      ),
+      React.createElement("div",{className:"auth-body"},
+        err&&React.createElement("div",{className:"error-msg"},React.createElement("i",{className:"ti ti-alert-circle","aria-hidden":"true",style:{fontSize:14}}),err),
+        mode==="signup"&&f("Full name","text","name","Your name"),
+        f("Email","email","email","you@example.com"),
+        f("Password","password","password","••••••••"),
+        React.createElement("button",{className:"btn btn-primary",style:{width:"100%",padding:"10px",marginTop:4,fontSize:14},onClick:handle},mode==="login"?"Sign in →":"Create account →"),
+        React.createElement("div",{className:"auth-switch"},
+          mode==="login"?"Don't have an account? ":"Already have an account? ",
+          React.createElement("span",{onClick:()=>{setMode(mode==="login"?"signup":"login");setErr("");}},mode==="login"?"Sign up":"Sign in")
+        )
+      )
+    )
+  );
+}
+
+function MoveMenu({task,cols,onMove,onClose}){
+  const ref=useRef();
+  useEffect(()=>{
+    const h=e=>{if(ref.current&&!ref.current.contains(e.target))onClose();};
+    document.addEventListener("mousedown",h);return()=>document.removeEventListener("mousedown",h);
+  },[]);
+  return React.createElement("div",{className:"move-menu",ref,onClick:e=>e.stopPropagation()},
+    React.createElement("div",{style:{padding:"6px 13px 4px",fontSize:10,color:"#c4a98a",fontWeight:700,textTransform:"uppercase",letterSpacing:".5px"}},"Move to"),
+    cols.filter(c=>c.id!==task.status).map(c=>
+      React.createElement("div",{className:"move-opt",key:c.id,onClick:()=>{onMove(task.id,c.id);onClose();}},
+        React.createElement("span",{style:{width:8,height:8,borderRadius:"50%",background:c.dot,display:"inline-block",flexShrink:0}}),
+        c.label
+      )
+    )
+  );
+}
+
+function TaskCard({task,onEdit,onDelete,onMove}){
+  const [menuOpen,setMenuOpen]=useState(false);
+  const [popping,setPopping]=useState(false);
+  const od=isOverdue(task.due)&&task.status!=="done";
+  const av=avColor(task.assignee);
+
+  const handleComplete=e=>{
+    e.stopPropagation();
+    if(task.status==="done"){onMove(task.id,"todo");return;}
+    setPopping(true);
+    setTimeout(()=>{onMove(task.id,"done");setPopping(false);if(Math.random()>.4)confetti();},300);
+  };
+
+  return React.createElement("div",{className:`task-card${od?" overdue":""}${popping?" completing":""}`,onClick:()=>onEdit(task)},
+    React.createElement("div",{style:{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:6,marginBottom:4}},
+      React.createElement("div",{style:{display:"flex",alignItems:"flex-start",gap:7,flex:1}},
+        React.createElement("div",{className:"tooltip-wrap",style:{paddingTop:1}},
+          React.createElement("button",{className:"icon-btn","aria-label":task.status==="done"?"Mark as to do":"Mark as done",
+            style:{padding:0,fontSize:17,color:task.status==="done"?"#4d9a3f":"#d9c4ad",flexShrink:0},onClick:handleComplete},
+            React.createElement("i",{className:`ti ${task.status==="done"?"ti-circle-check-filled":"ti-circle"}`,})
+          ),
+          React.createElement("div",{className:"tooltip"},task.status==="done"?"Unmark done":"Mark as done")
+        ),
+        React.createElement("div",{className:"task-title",style:{textDecoration:task.status==="done"?"line-through":"none",color:task.status==="done"?"#c4a98a":"#2e1f0f"}},task.title)
+      ),
+      React.createElement("div",{className:"task-actions",onClick:e=>e.stopPropagation(),style:{display:"flex",gap:2,position:"relative"}},
+        React.createElement("div",{style:{position:"relative"}},
+          React.createElement("div",{className:"tooltip-wrap"},
+            React.createElement("button",{className:"icon-btn","aria-label":"Move",onClick:e=>{e.stopPropagation();setMenuOpen(o=>!o);}},
+              React.createElement("i",{className:"ti ti-arrows-transfer-down","aria-hidden":"true"})
+            ),
+            React.createElement("div",{className:"tooltip"},"Move to…")
+          ),
+          menuOpen&&React.createElement(MoveMenu,{task,cols:COLS,onMove,onClose:()=>setMenuOpen(false)})
+        ),
+        React.createElement("div",{className:"tooltip-wrap"},
+          React.createElement("button",{className:"icon-btn","aria-label":"Edit",onClick:e=>{e.stopPropagation();onEdit(task);}},
+            React.createElement("i",{className:"ti ti-edit","aria-hidden":"true"})
+          ),
+          React.createElement("div",{className:"tooltip"},"Edit")
+        ),
+        React.createElement("div",{className:"tooltip-wrap"},
+          React.createElement("button",{className:"icon-btn danger","aria-label":"Delete",onClick:e=>{e.stopPropagation();onDelete(task.id);}},
+            React.createElement("i",{className:"ti ti-trash","aria-hidden":"true"})
+          ),
+          React.createElement("div",{className:"tooltip"},"Delete")
+        )
+      )
+    ),
+    task.description&&React.createElement("div",{className:"task-desc",style:{paddingLeft:24}},task.description),
+    React.createElement("div",{className:"task-meta",style:{paddingLeft:24}},
+      React.createElement("span",{className:`badge badge-${task.priority}`},task.priority),
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8}},
+        task.assignee&&React.createElement("div",{className:"assignee"},
+          React.createElement("div",{className:"avatar",style:{width:20,height:20,background:av.bg,color:av.color}},initials(task.assignee)),
+          task.assignee
+        ),
+        task.due&&React.createElement("div",{className:`due${od?" overdue-label":""}`,},
+          React.createElement("i",{className:"ti ti-calendar","aria-hidden":"true",style:{fontSize:11}}),
+          fmtDate(task.due),
+          od&&React.createElement("i",{className:"ti ti-alert-triangle","aria-hidden":"true",style:{fontSize:11}})
+        )
+      )
+    )
+  );
+}
+
+function QuickAdd({status,onAdd}){
+  const [val,setVal]=useState("");
+  const sub=()=>{if(val.trim()){onAdd(val.trim(),status);setVal("");}};
+  return React.createElement("div",{className:"quick-add"},
+    React.createElement("i",{className:"ti ti-plus","aria-hidden":"true",style:{fontSize:14,color:"#d9c4ad",flexShrink:0}}),
+    React.createElement("input",{value:val,onChange:e=>setVal(e.target.value),placeholder:"Quick add…",onKeyDown:e=>{if(e.key==="Enter")sub();if(e.key==="Escape")setVal("");}}),
+    val.trim()&&React.createElement("button",{className:"quick-add-btn","aria-label":"Add",onClick:sub},
+      React.createElement("i",{className:"ti ti-corner-down-left","aria-hidden":"true",style:{fontSize:14,color:"#c2622a"}})
+    )
+  );
+}
+
+function KanbanCol({col,tasks,onEdit,onDelete,onMove,onQuickAdd}){
+  const filtered=tasks.filter(t=>t.status===col.id);
+  return React.createElement("div",{className:"col"},
+    React.createElement("div",{className:"col-hdr"},
+      React.createElement("div",{className:"col-hdr-left"},
+        React.createElement("span",{className:"col-dot",style:{background:col.dot}}),col.label
+      ),
+      React.createElement("span",{className:`col-count ${col.cntCls}`},filtered.length)
+    ),
+    React.createElement("div",{className:"col-body"},
+      React.createElement(QuickAdd,{status:col.id,onAdd:onQuickAdd}),
+      filtered.length===0
+        ?React.createElement("div",{className:"empty-col"},
+            React.createElement("i",{className:"ti ti-clipboard-list","aria-hidden":"true"}),
+            React.createElement("p",null,"No tasks yet")
+          )
+        :filtered.map(t=>React.createElement(TaskCard,{key:t.id,task:t,onEdit,onDelete,onMove}))
+    )
+  );
+}
+
+function TaskModal({modal,onClose,onSave,onDelete}){
+  const [t,setT]=useState(modal.task);
+  const isEdit=modal.mode==="edit";
+  const [confirm,setConfirm]=useState(false);
+
+  const field=(lbl,children)=>React.createElement("div",{className:"field"},React.createElement("label",null,lbl),children);
+
+  return React.createElement("div",{className:"overlay",onClick:e=>{if(e.target===e.currentTarget)onClose();}},
+    React.createElement("div",{className:"modal"},
+      React.createElement("div",{className:"modal-hdr"},
+        React.createElement("h2",null,isEdit?"Edit task":"New task"),
+        React.createElement("button",{className:"icon-btn","aria-label":"Close",onClick:onClose},
+          React.createElement("i",{className:"ti ti-x","aria-hidden":"true",style:{fontSize:18}})
+        )
+      ),
+      React.createElement("div",{className:"modal-body"},
+        field("Title",React.createElement("input",{type:"text",value:t.title,autoFocus:true,onChange:e=>setT({...t,title:e.target.value}),placeholder:"What needs to be done?"})),
+        field("Description",React.createElement("textarea",{value:t.description,onChange:e=>setT({...t,description:e.target.value}),placeholder:"Add context or notes…"})),
+        React.createElement("div",{className:"field-row"},
+          field("Status",React.createElement("select",{value:t.status,onChange:e=>setT({...t,status:e.target.value})},
+            React.createElement("option",{value:"todo"},"To do"),
+            React.createElement("option",{value:"in-progress"},"In progress"),
+            React.createElement("option",{value:"done"},"Done")
+          )),
+          field("Priority",React.createElement("select",{value:t.priority,onChange:e=>setT({...t,priority:e.target.value})},
+            React.createElement("option",{value:"low"},"Low"),
+            React.createElement("option",{value:"medium"},"Medium"),
+            React.createElement("option",{value:"high"},"High")
+          ))
+        ),
+        React.createElement("div",{className:"field-row"},
+          field("Assignee",React.createElement("input",{type:"text",value:t.assignee,onChange:e=>setT({...t,assignee:e.target.value}),placeholder:"Person's name"})),
+          field("Due date",React.createElement("input",{type:"date",value:t.due,onChange:e=>setT({...t,due:e.target.value})}))
+        )
+      ),
+      React.createElement("div",{className:"modal-footer"},
+        isEdit&&!confirm&&React.createElement("button",{className:"btn btn-danger-sm",onClick:()=>setConfirm(true)},
+          React.createElement("i",{className:"ti ti-trash","aria-hidden":"true",style:{verticalAlign:-2,marginRight:4}}),"Delete"
+        ),
+        isEdit&&confirm&&React.createElement("button",{className:"btn btn-danger-sm",onClick:()=>{onDelete(t.id);onClose();}},
+          "Confirm delete?"
+        ),
+        React.createElement("button",{className:"btn btn-secondary",onClick:onClose},"Cancel"),
+        React.createElement("button",{className:"btn btn-primary",onClick:()=>{if(t.title.trim())onSave(t);}},isEdit?"Save changes":"Create task")
+      )
+    )
+  );
+}
+
+function App(){
+  const [user,setUser]=useState(null);
+  const [tasks,setTasks]=useState([]);
+  const [modal,setModal]=useState(null);
+  const [search,setSearch]=useState("");
+  const [priFilter,setPriFilter]=useState("all");
+  const [statFilter,setStatFilter]=useState("all");
+  const [nextId,setNextId]=useState(1);
+
+  const filtered=tasks.filter(t=>{
+    const ms=!search||t.title.toLowerCase().includes(search.toLowerCase())||t.description.toLowerCase().includes(search.toLowerCase());
+    const mp=priFilter==="all"||t.priority===priFilter;
+    const msf=statFilter==="all"||t.status===statFilter;
+    return ms&&mp&&msf;
+  });
+
+  const byStatus=s=>filtered.filter(t=>t.status===s);
+  const allByStatus=s=>tasks.filter(t=>t.status===s);
+  const doneCount=allByStatus("done").length;
+  const total=tasks.length;
+  const pct=total===0?0:Math.round((doneCount/total)*100);
+
+  const handleSave=taskData=>{
+    if(modal.mode==="edit"){setTasks(p=>p.map(t=>t.id===taskData.id?taskData:t));}
+    else{setTasks(p=>[...p,{...taskData,id:nextId}]);setNextId(n=>n+1);}
+    setModal(null);
+  };
+  const delTask=id=>{setTasks(p=>p.filter(t=>t.id!==id));setModal(null);};
+  const moveTask=(id,s)=>setTasks(p=>p.map(t=>t.id===id?{...t,status:s}:t));
+  const quickAdd=(title,status)=>{
+    setTasks(p=>[...p,{id:nextId,title,description:"",status,priority:"medium",assignee:user.name,due:""}]);
+    setNextId(n=>n+1);
+  };
+
+  const newTask={id:null,title:"",description:"",status:"todo",priority:"medium",assignee:user?user.name:"",due:""};
+
+  if(!user)return React.createElement(AuthView,{onLogin:u=>{setUser(u);setTasks([]);}});
+
+  const statCards=[
+    {label:"Total",val:total,iconCls:"icon-total",icon:"ti-list",filter:"all"},
+    {label:"To do",val:allByStatus("todo").length,iconCls:"icon-todo",icon:"ti-circle",filter:"todo"},
+    {label:"In progress",val:allByStatus("in-progress").length,iconCls:"icon-inprog",icon:"ti-loader-2",filter:"in-progress"},
+    {label:"Done",val:doneCount,iconCls:"icon-done",icon:"ti-circle-check",filter:"done"},
+  ];
+
+  return React.createElement("div",{className:"app-wrap"},
+    React.createElement("header",{className:"hdr"},
+      React.createElement("div",{className:"logo"},React.createElement("i",{className:"ti ti-layout-kanban","aria-hidden":"true"}),"TaskFlow"),
+      React.createElement("div",{style:{display:"flex",alignItems:"center",gap:10}},
+        React.createElement("div",{style:{display:"flex",alignItems:"center",gap:8}},
+          React.createElement("div",{className:"avatar",style:{width:28,height:28,fontSize:11,...avColor(user.name)}},initials(user.name)),
+          React.createElement("span",{style:{fontSize:13,color:"#8a6a52",fontWeight:600}},user.name)
+        ),
+        React.createElement("button",{className:"icon-btn","aria-label":"Sign out",style:{display:"flex",alignItems:"center",gap:4,fontSize:13,color:"#c4a98a",padding:"4px 8px",borderRadius:7},onClick:()=>{setUser(null);setTasks([]);setNextId(1);}},
+          React.createElement("i",{className:"ti ti-logout","aria-hidden":"true",style:{fontSize:15}}),"Sign out"
+        )
+      )
+    ),
+    React.createElement("div",{className:"toolbar"},
+      React.createElement("div",{className:"search-box"},
+        React.createElement("i",{className:"ti ti-search","aria-hidden":"true"}),
+        React.createElement("input",{type:"text",value:search,onChange:e=>setSearch(e.target.value),placeholder:"Search tasks…"})
+      ),
+      React.createElement("select",{className:"filter",value:priFilter,onChange:e=>setPriFilter(e.target.value)},
+        React.createElement("option",{value:"all"},"All priorities"),
+        React.createElement("option",{value:"low"},"Low"),
+        React.createElement("option",{value:"medium"},"Medium"),
+        React.createElement("option",{value:"high"},"High")
+      ),
+      React.createElement("button",{className:"btn-new",onClick:()=>setModal({mode:"create",task:newTask})},
+        React.createElement("i",{className:"ti ti-plus","aria-hidden":"true",style:{fontSize:16}}),"New task"
+      )
+    ),
+    total>0&&React.createElement("div",{className:"progress-bar-wrap"},
+      React.createElement("span",{style:{fontSize:12,color:"#8a6a52",whiteSpace:"nowrap"}},
+        React.createElement("i",{className:"ti ti-target","aria-hidden":"true",style:{fontSize:14,verticalAlign:-2,marginRight:4}}),"Progress"
+      ),
+      React.createElement("div",{className:"progress-track"},React.createElement("div",{className:"progress-fill",style:{width:`${pct}%`}})),
+      React.createElement("span",{className:"progress-pct"},`${pct}%`),
+      pct===100&&React.createElement("span",{style:{fontSize:12,color:"#4d9a3f",fontWeight:700,whiteSpace:"nowrap"}},
+        React.createElement("i",{className:"ti ti-confetti","aria-hidden":"true",style:{fontSize:14,verticalAlign:-2,marginRight:3}}),"All done!"
+      )
+    ),
+    React.createElement("div",{className:"stats"},
+      statCards.map(s=>
+        React.createElement("div",{className:`stat${statFilter===s.filter?" active":""}`,key:s.label,onClick:()=>setStatFilter(statFilter===s.filter?"all":s.filter)},
+          React.createElement("div",{className:`stat-icon ${s.iconCls}`},React.createElement("i",{className:`ti ${s.icon}`,"aria-hidden":"true"})),
+          React.createElement("div",null,
+            React.createElement("div",{className:"stat-num"},s.val),
+            React.createElement("div",{className:"stat-lbl"},s.label)
+          )
+        )
+      )
+    ),
+    React.createElement("div",{className:"board"},
+      COLS.map(col=>React.createElement(KanbanCol,{key:col.id,col,tasks:filtered,onEdit:t=>setModal({mode:"edit",task:{...t}}),onDelete:delTask,onMove:moveTask,onQuickAdd:quickAdd}))
+    ),
+    modal&&React.createElement(TaskModal,{modal,onClose:()=>setModal(null),onSave:handleSave,onDelete:delTask})
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+</script>
+</body>
+</html>
